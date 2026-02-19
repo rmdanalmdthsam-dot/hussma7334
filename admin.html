@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة المشرف - إدارة الطلبات</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-5">
+        <div class="container">
+            <a class="navbar-brand" href="admin.html">لوحة التحكم</a>
+            <div class="navbar-nav ms-auto">
+                <button class="btn btn-danger btn-sm" onclick="logout()">خروج</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card p-4 shadow-sm border-0 mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title text-center mb-4">تغيير كلمة السر</h5>
+                        <form id="changeSecretForm">
+                            <div class="mb-3">
+                                <label class="form-label">كلمة السر الحالية</label>
+                                <input type="password" class="form-control" id="currentSecret" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">كلمة السر الجديدة</label>
+                                <input type="password" class="form-control" id="newSecret" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 py-2">تحديث</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-9">
+                <div class="card p-4 shadow-sm border-0 mb-4">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2 class="h4">إدارة الطلبات الجديدة</h2>
+                            <button class="btn btn-outline-secondary btn-sm" onclick="clearOrders()">مسح الكل</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>التاريخ</th>
+                                        <th>المنتج</th>
+                                        <th>السعر</th>
+                                        <th>رقم الزبون</th>
+                                        <th>الحالة</th>
+                                        <th>إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orderTableBody">
+                                    <!-- Orders will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (localStorage.getItem("isAdminLoggedIn") !== "true") {
+            window.location.href = "login.html";
+        }
+
+        let lastOrderCount = 0;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadOrders();
+            lastOrderCount = JSON.parse(localStorage.getItem("orders") || "[]").length;
+
+            // Poll for new orders every 5 seconds
+            setInterval(() => {
+                const currentOrders = JSON.parse(localStorage.getItem("orders") || "[]");
+                if (currentOrders.length > lastOrderCount) {
+                    alert("تم استلام طلب جديد!");
+                    lastOrderCount = currentOrders.length;
+                    loadOrders();
+                }
+            }, 5000);
+
+            document.getElementById("changeSecretForm").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const currentSecretInput = document.getElementById("currentSecret").value;
+                const newSecretInput = document.getElementById("newSecret").value;
+
+                const savedSecret = localStorage.getItem("adminSecret") || "1122334455";
+
+                if (currentSecretInput === savedSecret) {
+                    localStorage.setItem("adminSecret", newSecretInput);
+                    alert("تم تغيير كلمة السر بنجاح!");
+                    document.getElementById("changeSecretForm").reset();
+                } else {
+                    alert("كلمة السر الحالية غير صحيحة!");
+                }
+            });
+        });
+
+        function loadOrders() {
+            const tableBody = document.getElementById("orderTableBody");
+            const orders = JSON.parse(localStorage.getItem("orders") || "[]");
+            tableBody.innerHTML = "";
+
+            orders.reverse().forEach((order, index) => {
+                const row = `
+                    <tr>
+                        <td>${order.date}</td>
+                        <td>${order.product}</td>
+                        <td>${order.price}</td>
+                        <td><a href="https://wa.me/20${order.phone}" target="_blank" class="text-success">${order.phone}</a></td>
+                        <td><span class="badge bg-warning text-dark">${order.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-success" onclick="updateStatus(${order.id}, 'تم التنفيذ')">إتمام</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteOrder(${order.id})">حذف</button>
+                        </td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        function updateStatus(orderId, status) {
+            let orders = JSON.parse(localStorage.getItem("orders") || "[]");
+            const index = orders.findIndex(o => o.id === orderId);
+            if (index !== -1) {
+                orders[index].status = status;
+                localStorage.setItem("orders", JSON.stringify(orders));
+                loadOrders();
+            }
+        }
+
+        function deleteOrder(orderId) {
+            if (confirm("هل تريد حذف هذا الطلب؟")) {
+                let orders = JSON.parse(localStorage.getItem("orders") || "[]");
+                orders = orders.filter(o => o.id !== orderId);
+                localStorage.setItem("orders", JSON.stringify(orders));
+                loadOrders();
+            }
+        }
+
+        function clearOrders() {
+            if (confirm("هل أنت متأكد من مسح جميع الطلبات؟")) {
+                localStorage.removeItem("orders");
+                loadOrders();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("isAdminLoggedIn");
+            window.location.href = "login.html";
+        }
+    </script>
+</body>
+</html>

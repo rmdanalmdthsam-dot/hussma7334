@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر الأرقام والحسابات المميزة | تسوق كأنك في أمازون</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top Amazon-style Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-amazon-dark py-1">
+        <div class="container-fluid px-lg-5">
+            <a class="navbar-brand logo-font" href="index.html">متجر العمده</a>
+            
+            <div class="search-container flex-grow-1 mx-3 d-none d-md-flex">
+                <div class="input-group">
+                    <select class="form-select border-0 bg-light-gray" style="max-width: 100px;">
+                        <option>الكل</option>
+                        <option>أرقام</option>
+                        <option>حسابات</option>
+                    </select>
+                    <input type="text" class="form-control border-0" id="searchInput" placeholder="بحث في المنتجات...">
+                    <button class="btn btn-warning border-0" type="button" id="searchBtn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="navbar-nav ms-auto align-items-center">
+                <a class="nav-link text-white d-flex flex-column" href="https://wa.me/201128699614">
+                    <span class="small-text">تواصل معنا</span>
+                    <span class="bold-text">01128699614</span>
+                </a>
+                <a class="nav-link text-white d-flex flex-column mx-3" href="login.html">
+                    <span class="small-text">أهلاً بك</span>
+                    <span class="bold-text">دخول المشرف</span>
+                </a>
+                <a class="nav-link text-warning position-relative" href="#">
+                    <i class="fas fa-shopping-cart fa-lg"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cartCount">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sub Navbar -->
+    <div class="sub-nav bg-amazon-light py-2 text-white">
+        <div class="container-fluid px-lg-5 d-flex overflow-auto">
+            <a href="#" class="nav-link-sub me-4 fw-bold"><i class="fas fa-bars"></i> الكل</a>
+            <a href="#" class="nav-link-sub me-4" onclick="filterProducts('الكل')">عروض اليوم</a>
+            <a href="#" class="nav-link-sub me-4" onclick="filterProducts('رقم هاتف')">أرقام مميزة</a>
+            <a href="#" class="nav-link-sub me-4" onclick="filterProducts('حساب انستا')">حسابات انستجرام</a>
+            <a href="#" class="nav-link-sub ms-auto text-warning">كاش: 01066909387</a>
+        </div>
+    </div>
+
+    <!-- Hero Banner -->
+    <div id="amazonCarousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <div class="hero-image" style="background-image: linear-gradient(to bottom, rgba(0,0,0,0) 60%, #eaeded 100%), url('https://images.unsplash.com/photo-1611162617474-5b21e879e113?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');">
+                    <div class="hero-text text-center text-white">
+                        <h2>أقوى العروض على حسابات الانستجرام</h2>
+                        <p>تفاعل حقيقي وضمان كامل</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="main-content container-fluid px-lg-5">
+        <div class="row" id="product-list">
+            <!-- Products will be loaded here dynamically -->
+        </div>
+    </div>
+
+    <!-- Order Modal -->
+    <div class="modal fade" id="orderModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-amazon-dark text-white">
+                    <h5 class="modal-title">تأكيد طلب الشراء</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="modalProductInfo" class="mb-4 text-center">
+                        <img id="modalProductImg" src="" class="img-fluid rounded mb-3" style="max-height: 150px;">
+                        <h4 id="modalProductName" class="fw-bold"></h4>
+                        <p id="modalProductPrice" class="text-danger fs-5 fw-bold"></p>
+                    </div>
+                    <form id="orderForm">
+                        <input type="hidden" id="productName">
+                        <input type="hidden" id="productPrice">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">رقم هاتفك (واتساب)</label>
+                            <input type="text" class="form-control border-2" id="customerPhone" required placeholder="مثال: 01xxxxxxxxx">
+                        </div>
+                        <div class="alert alert-warning py-2 small">
+                            <i class="fas fa-info-circle"></i> يرجى تحويل المبلغ إلى <strong>01066909387</strong> ثم اضغط تأكيد.
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100 fw-bold py-2 shadow-sm">تأكيد الطلب وإتمام الشراء</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-5">
+        <div class="back-to-top text-center py-3 bg-amazon-light text-white cursor-pointer" onclick="window.scrollTo(0,0)">
+            العودة للأعلى
+        </div>
+        <div class="bg-amazon-dark text-white py-5">
+            <div class="container text-center">
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <h5 class="bold-text mb-3">متجر العمده</h5>
+                        <p class="small text-muted">أفضل مكان لشراء الأرقام المميزة وحسابات التواصل الاجتماعي بأمان تام.</p>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <h5 class="bold-text mb-3">تواصل معنا</h5>
+                        <p class="small text-muted">واتساب: 01128699614<br>كاش: 01066909387</p>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <h5 class="bold-text mb-3">طرق الدفع</h5>
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Vodafone_logo.svg/1024px-Vodafone_logo.svg.png" width="40" class="filter-white">
+                        <span class="ms-2">فودافون كاش</span>
+                    </div>
+                </div>
+                <hr class="bg-secondary">
+                <p class="small text-muted mb-0">&copy; 2026 جميع الحقوق محفوظة لمتجر حسام رمضان العمده</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
